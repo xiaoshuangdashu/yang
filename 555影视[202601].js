@@ -1,38 +1,39 @@
 // ================================================================
-//  555电影 · 网页版规则（适配当前站点 5kp7.top）
-//  类型：type:3（drpy2 / TVBox）
-//  ----------------------------------------------------------------
-//  首页推荐： /label/new.html                        （今日更新，每天刷新）
-//  分类筛选： /vodshow/{分类id}-{地区}-{排序}-{类型}-{语言}----{页码}---{年份}.html
-//  搜索：     /vodsearch/**----------{页码}---.html
-//  详情：     /voddetail/{id}.html
-//  播放：     /vodplay/{id}-{sid}-{nid}.html  → player_aaaa.url 即 m3u8 直链
-//  以上路径与选择器均按站点真实页面逐项核对
+// 555电影 · 网页版规则（适配当前站点站群 www.555k*.com）
+// 类型：type:3（drpy2 / TVBox）
+// ----------------------------------------------------------------
+// 首页推荐： /label/new.html （今日更新，每天刷新）
+// 分类筛选： /vodshow/{分类id}-{地区}-{排序}-{类型}-{语言}----{页码}---{年份}.html
+// 搜索： /vodsearch/**----------{页码}---.html
+// 详情： /voddetail/{id}.html
+// 播放： /vodplay/{id}-{sid}-{nid}.html → player_aaaa.url 即 m3u8 直链
+// 以上路径与选择器均按站点真实页面逐项核对
+// ----------------------------------------------------------------
+// 【本次修复·仅改播放段】站点是一批互为镜像的域名（www.555k1~555k40.com，
+// 同一后端、同一份内容），但同一时刻只有少数几个能正常响应，其余会返回
+// 502 / 连接挂起 / “搜索服务暂时繁忙”的系统错误页 —— 这就是偶尔提示
+// “搜索服务暂时繁忙”的来源，与规则解析无关。
+// 因此播放时把同一个播放页逐个镜像域名重试，直到取出含 player_aaaa 的页面。
+// 其余部分（列表、筛选、搜索、推荐、详情）保持原样未动。
 // ================================================================
 var rule = {
     title: '555电影[网页]',
     host: 'https://www.555k16.com',
-
     homeUrl: '/',
     url: '/vodshow/fyfilter',
     searchUrl: '/vodsearch/**----------fypage---.html',
-
     searchable: 2,
     quickSearch: 0,
     filterable: 1,
-
     headers: {
         'User-Agent': 'MOBILE_UA'
     },
     timeout: 5000,
-
     // 分类导航（多分类分组）
     class_name: '电影&连续剧&综艺纪录&动漫&短剧',
     class_url: '1&2&3&4&126',
-
     play_parse: true,
     limit: 6,
-
     // 分类筛选：路径式苹果CMS，用 fyfilter 占位
     filter_url: 'fyclass-{{fl.area}}-{{fl.by}}-{{fl.class}}-{{fl.lang}}----fypage---{{fl.year}}.html',
     filter: {
@@ -532,7 +533,6 @@ var rule = {
         }
     ]
     },
-
     // 首页推荐：「今日更新」页（每天刷新）。用 request + 正则解析，setResult 输出标准条目
     推荐: `js:
         let html = '';
@@ -556,10 +556,8 @@ var rule = {
         setResult(d);
     `,
     double: false,
-
     // 分类列表
     一级: 'body a.module-poster-item.module-item;a&&title;.lazyload&&data-original;.module-item-note&&Text;a&&href',
-
     // 详情页
     二级: {
         title: 'h1&&Text;.module-info-tag&&Text',
@@ -569,10 +567,10 @@ var rule = {
         tabs: '.module-tab-item',
         lists: '.module-play-list:eq(#id) a'
     },
-
     // 搜索结果
     搜索: 'body .module-item;.module-card-item-title&&Text;.lazyload&&data-original;.module-item-note&&Text;a&&href;.module-info-item-content&&Text',
-
-    // 播放：取播放页 player_aaaa 的 m3u8 直链
-    lazy: 'js:let html=request(input);let m=html.match(/player_aaaa=(\\{[\\s\\S]*?\\})\\s*<\\/script>/);if(m){let d=JSON.parse(m[1]);if(d&&d.url){input={parse:0,url:d.url}}}'
+    // 播放：跨镜像域名轮换，取播放页 player_aaaa 的 m3u8 直链。
+    // 站点有多个互为镜像的域名，同一时刻只有少数能正常响应，其余返回 502 / 挂起 /
+    // “搜索服务暂时繁忙”系统错误页。这里对同一播放页逐个域名重试，取到 player_aaaa 即停。
+    lazy: 'js:let hosts=["https://www.555k23.com","https://www.555k29.com","https://www.555k31.com","https://www.555k32.com","https://www.555k35.com","https://www.555k36.com","https://www.555k37.com","https://www.555k38.com","https://www.555k26.com","https://www.555k28.com","https://www.555k17.com","https://www.555k20.com","https://www.555k13.com","https://www.555k16.com","https://www.555k7.com","https://5kp6.top","https://5kp10.top"];let h0=String(input).split("/").slice(0,3).join("/");let path=String(input).replace(h0,"");let list=[h0];for(let i=0;i<hosts.length;i++){if(hosts[i]!==h0){list.push(hosts[i])}}let html="";for(let n=0;n<list.length;n++){let hh=list[n];let u=hh+path;try{html=request(u,{headers:{"User-Agent":MOBILE_UA,"Referer":hh+"/"},timeout:4000})}catch(e){html=""};if(html&&html.indexOf("player_aaaa")>=0&&html.indexOf("502 Bad Gateway")<0)break;html=""}let m=html?html.match(/player_aaaa=(\\{[\\s\\S]*?\\})\\s*<\\/script>/):null;if(m){try{let d=JSON.parse(m[1]);if(d&&d.url){input={parse:0,url:d.url,flag:flag}}}catch(e){}}'
 }
