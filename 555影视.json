@@ -1,0 +1,22 @@
+{
+  "请求头": "User-Agent$Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+  "host": "https://www.5kp8.vip/",
+  "主页url": "https://www.5kp8.vip/",
+  "热门推荐": "40",
+  "分类": "电影$1#连续剧$2#综艺$3#动漫$4#短剧$126",
+  "类型": "动作片$6#喜剧片$7#爱情片$8#科幻片$9#奇幻片$10#恐怖片$11#剧情片$12#战争片$20#动画片$26#悬疑片$22#冒险片$23#犯罪片$24#惊悚片$45#歌舞片$46#灾难片$47#网络片$48||国产剧$13#港台剧$14#日剧$15#韩剧$33#欧美剧$16#泰剧$34#新马剧$35#其他剧$25||内地综艺$27#港台综艺$28#日本综艺$29#韩国综艺$36#欧美综艺$30#新马泰综艺$37#其他综艺$38||国产动漫$31#日本动漫$32#韩国动漫$39#港台动漫$40#新马泰动漫$41#欧美动漫$42#其他动漫$43",
+  "分类url": "https://www.5kp8.vip/vodtype/{cateId}.html;;ak",
+  "数组": "<a href=\"/voddetail&&</a>[不包含:banner]",
+  "图片": "data-original=\"&&\"",
+  "标题": "title=\"&&\"",
+  "副标题": "module-item-note\">&&<",
+  "链接": "/&&\"",
+  "链接前缀": "https://www.5kp8.vip/voddetail/",
+  "嗅探词": ".m3u8#.mp4#.flv#.mkv#.ts#.mov#.wmv#.avi",
+  "过滤词": ".jpg#.png#.gif#.ico#.css#.js#.txt#=http#广告#ad#ads#advert#douyin#kuaishou#baidu#360#taobao#jd.com",
+  "Referer": "https://www.5kp8.vip/",
+  "重定向": false,
+  "导演": "济宁裁缝大叔温馨提示：不要相信任何广告，以防被骗",
+  "简介": "class=\"module-info-introduction-content\">&&</div>",
+  "简介替换": "||资源均来源网络，仅供学习交流使用，请于24小时内删除。"
+}
