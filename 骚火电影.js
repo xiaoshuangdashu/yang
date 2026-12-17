@@ -1,50 +1,46 @@
-// 搜索验证
-var rule={
-title:'骚火电影',
-host:'https://www.saohuody.com',
-// url:'/list/fyclass-fypage.html',
-url:'/list/fyfilter-fypage.html',
-filterable:1,//是否启用分类筛选,
-filter_url:'{{fl.cateId}}',
-filter: {"1":[{"key":"cateId","name":"类型","value":[{"v":"1","n":"全部"},{"v":"6","n":"喜剧"},{"v":"7","n":"爱情"},{"v":"8","n":"恐怖"},{"v":"9","n":"动作"},{"v":"10","n":"科幻"},{"v":"11","n":"战争"},{"v":"12","n":"犯罪"},{"v":"13","n":"动画"},{"v":"14","n":"奇幻"},{"v":"15","n":"剧情"},{"v":"16","n":"冒险"},{"v":"17","n":"悬疑"},{"v":"18","n":"惊悚"},{"v":"19","n":"其它"}]}],"2":[{"key":"cateId","name":"类型","value":[{"v":"2","n":"全部"},{"v":"20","n":"大陆"},{"v":"21","n":"TVB"},{"v":"22","n":"韩剧"},{"v":"23","n":"美剧"},{"v":"24","n":"日剧"},{"v":"25","n":"英剧"},{"v":"26","n":"台剧"},{"v":"27","n":"其它"}]}],"4":[{"key":"cateId","name":"类型","value":[{"v":"4","n":"全部"},{"v":"38","n":"搞笑"},{"v":"39","n":"恋爱"},{"v":"40","n":"热血"},{"v":"41","n":"格斗"},{"v":"42","n":"美少女"},{"v":"43","n":"魔法"},{"v":"44","n":"机战"},{"v":"45","n":"校园"},{"v":"46","n":"亲子"},{"v":"47","n":"童话"},{"v":"48","n":"冒险"},{"v":"49","n":"真人"},{"v":"50","n":"LOLI"},{"v":"51","n":"其它"}]}],
-"28":[
-{
-"key":"cateId",
-"name":"综艺",
-"value":[
-{"v":"28","n":"脱口秀"},
-{"v":"29","n":"真人秀"},
-{"v":"30","n":"选秀"},
-{"v":"31","n":"美食"},
-{"v":"32","n":"旅游"},
-{"v":"33","n":"汽车"},
-{"v":"34","n":"访谈"},
-{"v":"35","n":"纪实"},
-{"v":"36","n":"搞笑"},
-{"v":"37","n":"其它"}]}]},
-filter_def:{
-	1:{cateId:'1'},
-	2:{cateId:'2'},
-	4:{cateId:'4'}
-},
-searchUrl:'/search.php?searchword=**',
-searchable:2,
-quickSearch:0,
-
-headers:{'User-Agent':'MOBILE_UA', },
-class_name:'电影&电视剧&动漫&综艺',
-class_url:'1&2&4&28',
-// 推荐:'.v_list li;a&&title;.lazyload&&data-original;.v_note&&Text;a&&href',
-推荐:'*',
-一级:'.v_list li;a&&title;.lazyload&&data-original;.v_note&&Text;a&&href',
-二级:{
-    "title":"h1&&Text;",
-    "img":".lazyload&&data-original",
-    "desc":";;;.v_info_box&&p&&Text",
-    "content":".p_txt.show_part&&Text",
-    "tabs":".from_list li",
-    "lists":"#play_link:eq(#id) li a"
-},
-// 搜索:'.v_list li;a&&title;.lazyload&&data-original;.v_note&&Text;a&&href',
-搜索:'*',
-}
+var rule = {
+    title: '骚火电影',
+    host: 'https://www.saohuody.com',
+    homeUrl: '/',
+    url: '/list/fyfilter-fypage.html',
+    filterable: 1,
+    filter_url: '{{fl.cateId}}',
+    filter: {
+        "1": [{"key":"cateId","name":"类型","value":[
+            {"v":"1","n":"全部"},{"v":"5","n":"动作片"},{"v":"6","n":"喜剧片"},{"v":"7","n":"爱情片"},
+            {"v":"8","n":"科幻片"},{"v":"9","n":"恐怖片"},{"v":"10","n":"剧情片"},{"v":"11","n":"战争片"}]}],
+        "2": [{"key":"cateId","name":"类型","value":[
+            {"v":"2","n":"全部"},{"v":"12","n":"国产剧"},{"v":"13","n":"香港剧"},{"v":"14","n":"台湾剧"},
+            {"v":"15","n":"日本剧"},{"v":"16","n":"韩国剧"},{"v":"17","n":"欧美剧"},{"v":"18","n":"海外剧"},
+            {"v":"19","n":"泰国剧"},{"v":"27","n":"短剧"}]}],
+        "4": [{"key":"cateId","name":"类型","value":[
+            {"v":"4","n":"全部"},{"v":"28","n":"国产动漫"},{"v":"29","n":"港台动漫"},{"v":"30","n":"日韩动漫"},
+            {"v":"31","n":"欧美动漫"},{"v":"32","n":"海外动漫"},{"v":"33","n":"动画片"}]}],
+        "23": [{"key":"cateId","name":"类型","value":[
+            {"v":"23","n":"全部"},{"v":"24","n":"港台综艺"},{"v":"25","n":"日韩综艺"},{"v":"26","n":"欧美综艺"}]}]
+    },
+    filter_def: {1: {cateId: '1'}, 2: {cateId: '2'}, 4: {cateId: '4'}, 23: {cateId: '23'}},
+    searchUrl: '/index.php/ajax/suggest?mid=1&wd=**',
+    searchable: 2,
+    quickSearch: 0,
+    searchNoPage: 1,
+    headers: {'User-Agent': 'MOBILE_UA'},
+    class_name: '电影&电视剧&动漫&综艺',
+    class_url: '1&2&4&23',
+    推荐: '*',
+    一级: '.v_list li;a&&title;.lazyload&&data-original;.v_note&&Text;a&&href',
+    二级: {
+        "title": "h1&&Text;",
+        "img": ".m_background&&style",
+        "desc": ";;;.v_info_box&&p&&Text",
+        "content": ".p_txt.show_part&&Text",
+        "tabs": ".from_list li",
+        "lists": "#play_link li:eq(#id) a"
+    },
+    搜索: 'js:(function(){var u=encodeURI(input);var r=request(u);if(typeof r!=="string"){r=JSON.stringify(r||{})}var j={};try{j=JSON.parse(r)}catch(e){j={}}var l=j.list||[];var o=[];for(var i=0;i<l.length;i++){o.push({url:"/movie/"+l[i].id+".html",title:l[i].name,desc:"",pic_url:l[i].pic})}setResult(o)})()',
+    play_parse: 1,
+    play_json: [],
+    lazy: 'js:var h=request(input)||"";var m=h.match(/dplayer\\/\\?url=([^"\'\\s>]+)/);if(m){input={parse:0,jx:0,url:m[1],flag:flag}}',
+    pagecount: {1: 8, 2: 8, 4: 8, 23: 8},
+    图片来源: ''
+};
