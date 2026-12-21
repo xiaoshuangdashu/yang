@@ -1,137 +1,24 @@
-﻿// 永久网址：https://libvio.app
-muban.首图2.二级.title = 'h1&&Text;.data:eq(0)&&Text'
-muban.首图2.二级.desc = '.data.hidden-xs&&Text;;;.data:eq(1)&&Text;.data:eq(4)&&Text'
-muban.首图2.二级.content = '.detail-content&&Text'
 var rule = {
-	title:'LIBVIO',
-	模板:'首图2',
-	// host:'https://tv.libvio.cc',
-	host:'https://www.libvio.to/',
-	//hostJs:'print(HOST);let html=request(HOST,{headers:{"User-Agent":PC_UA}});let src=jsp.pdfh(html,"li:eq(0)&&a:eq(0)&&href");print(src);HOST=src',
-	// url:'/type/fyclass-fypage.html',
-	url:'/show/fyclassfyfilter.html',
-	// url:'/show_fyclassfyfilter.html',
-	filterable:1,//是否启用分类筛选,
-	filter_url:'-{{fl.area}}-{{fl.by}}--{{fl.lang}}----fypage---{{fl.year}}',
-	filter: {
-		"1":[{"key":"area","name":"地区","value":[{"n":"全部","v":""},{"n":"中国大陆","v":"中国大陆"},{"n":"中国香港","v":"中国香港"},{"n":"中国台湾","v":"中国台湾"},{"n":"美国","v":"美国"},{"n":"法国","v":"法国"},{"n":"英国","v":"英国"},{"n":"日本","v":"日本"},{"n":"韩国","v":"韩国"},{"n":"德国","v":"德国"},{"n":"泰国","v":"泰国"},{"n":"印度","v":"印度"},{"n":"意大利","v":"意大利"},{"n":"西班牙","v":"西班牙"},{"n":"加拿大","v":"加拿大"},{"n":"其他","v":"其他"}]},{"key":"year","name":"年份","value":[{"n":"全部","v":""},{"n":"2023","v":"2023"},{"n":"2022","v":"2022"},{"n":"2021","v":"2021"},{"n":"2020","v":"2020"},{"n":"2019","v":"2019"},{"n":"2018","v":"2018"},{"n":"2017","v":"2017"},{"n":"2016","v":"2016"},{"n":"2015","v":"2015"},{"n":"2014","v":"2014"},{"n":"2013","v":"2013"},{"n":"2012","v":"2012"},{"n":"2011","v":"2011"},{"n":"2010","v":"2010"}]},{"key":"lang","name":"语言","value":[{"n":"全部","v":""},{"n":"国语","v":"国语"},{"n":"英语","v":"英语"},{"n":"粤语","v":"粤语"},{"n":"闽南语","v":"闽南语"},{"n":"韩语","v":"韩语"},{"n":"日语","v":"日语"},{"n":"法语","v":"法语"},{"n":"德语","v":"德语"},{"n":"其它","v":"其它"}]},{"key":"by","name":"排序","value":[{"n":"时间","v":"time"},{"n":"人气","v":"hits"},{"n":"评分","v":"score"}]}],
-		"2":[{"key":"area","name":"地区","value":[{"n":"全部","v":""},{"n":"中国大陆","v":"中国大陆"},{"n":"中国台湾","v":"中国台湾"},{"n":"中国香港","v":"中国香港"},{"n":"韩国","v":"韩国"},{"n":"日本","v":"日本"},{"n":"美国","v":"美国"},{"n":"泰国","v":"泰国"},{"n":"英国","v":"英国"},{"n":"新加坡","v":"新加坡"},{"n":"其他","v":"其他"}]},{"key":"year","name":"年份","value":[{"n":"全部","v":""},{"n":"2023","v":"2023"},{"n":"2022","v":"2022"},{"n":"2021","v":"2021"},{"n":"2020","v":"2020"},{"n":"2019","v":"2019"},{"n":"2018","v":"2018"},{"n":"2017","v":"2017"},{"n":"2016","v":"2016"},{"n":"2015","v":"2015"},{"n":"2014","v":"2014"},{"n":"2013","v":"2013"},{"n":"2012","v":"2012"},{"n":"2011","v":"2011"},{"n":"2010","v":"2010"}]},{"key":"lang","name":"语言","value":[{"n":"全部","v":""},{"n":"国语","v":"国语"},{"n":"英语","v":"英语"},{"n":"粤语","v":"粤语"},{"n":"闽南语","v":"闽南语"},{"n":"韩语","v":"韩语"},{"n":"日语","v":"日语"},{"n":"其它","v":"其它"}]},{"key":"by","name":"排序","value":[{"n":"时间","v":"time"},{"n":"人气","v":"hits"},{"n":"评分","v":"score"}]}],
-		"4":[{"key":"area","name":"地区","value":[{"n":"全部","v":""},{"n":"中国","v":"中国"},{"n":"日本","v":"日本"},{"n":"欧美","v":"欧美"},{"n":"其他","v":"其他"}]},{"key":"year","name":"年份","value":[{"n":"全部","v":""},{"n":"2023","v":"2023"},{"n":"2022","v":"2022"},{"n":"2021","v":"2021"},{"n":"2020","v":"2020"},{"n":"2019","v":"2019"},{"n":"2018","v":"2018"},{"n":"2017","v":"2017"},{"n":"2016","v":"2016"},{"n":"2015","v":"2015"},{"n":"2014","v":"2014"},{"n":"2013","v":"2013"},{"n":"2012","v":"2012"},{"n":"2011","v":"2011"},{"n":"2010","v":"2010"},{"n":"2009","v":"2009"},{"n":"2008","v":"2008"},{"n":"2007","v":"2007"},{"n":"2006","v":"2006"},{"n":"2005","v":"2005"},{"n":"2004","v":"2004"}]},{"key":"lang","name":"语言","value":[{"n":"全部","v":""},{"n":"国语","v":"国语"},{"n":"英语","v":"英语"},{"n":"粤语","v":"粤语"},{"n":"闽南语","v":"闽南语"},{"n":"韩语","v":"韩语"},{"n":"日语","v":"日语"},{"n":"其它","v":"其它"}]},{"key":"by","name":"排序","value":[{"n":"时间","v":"time"},{"n":"人气","v":"hits"},{"n":"评分","v":"score"}]}],
-		"27":[{"key":"by","name":"排序","value":[{"n":"时间","v":"time"},{"n":"人气","v":"hits"},{"n":"评分","v":"score"}]}],
-		"15":[{"key":"area","name":"地区","value":[{"n":"全部","v":""},{"n":"日本","v":"日本"},{"n":"韩国","v":"韩国"}]},{"key":"year","name":"年份","value":[{"n":"全部","v":""},{"n":"2023","v":"2023"},{"n":"2022","v":"2022"},{"n":"2021","v":"2021"},{"n":"2020","v":"2020"},{"n":"2019","v":"2019"},{"n":"2018","v":"2018"},{"n":"2017","v":"2017"},{"n":"2016","v":"2016"},{"n":"2015","v":"2015"},{"n":"2014","v":"2014"},{"n":"2013","v":"2013"},{"n":"2012","v":"2012"},{"n":"2011","v":"2011"},{"n":"2010","v":"2010"}]},{"key":"lang","name":"语言","value":[{"n":"全部","v":""},{"n":"国语","v":"国语"},{"n":"英语","v":"英语"},{"n":"粤语","v":"粤语"},{"n":"闽南语","v":"闽南语"},{"n":"韩语","v":"韩语"},{"n":"日语","v":"日语"},{"n":"其它","v":"其它"}]},{"key":"by","name":"排序","value":[{"n":"时间","v":"time"},{"n":"人气","v":"hits"},{"n":"评分","v":"score"}]}],
-		"16":[{"key":"area","name":"地区","value":[{"n":"全部","v":""},{"n":"美国","v":"美国"},{"n":"英国","v":"英国"},{"n":"德国","v":"德国"},{"n":"加拿大","v":"加拿大"},{"n":"其他","v":"其他"}]},{"key":"year","name":"年份","value":[{"n":"全部","v":""},{"n":"2023","v":"2023"},{"n":"2022","v":"2022"},{"n":"2021","v":"2021"},{"n":"2020","v":"2020"},{"n":"2019","v":"2019"},{"n":"2018","v":"2018"},{"n":"2017","v":"2017"},{"n":"2016","v":"2016"},{"n":"2015","v":"2015"},{"n":"2014","v":"2014"},{"n":"2013","v":"2013"},{"n":"2012","v":"2012"},{"n":"2011","v":"2011"},{"n":"2010","v":"2010"}]},{"key":"lang","name":"语言","value":[{"n":"全部","v":""},{"n":"国语","v":"国语"},{"n":"英语","v":"英语"},{"n":"粤语","v":"粤语"},{"n":"闽南语","v":"闽南语"},{"n":"韩语","v":"韩语"},{"n":"日语","v":"日语"},{"n":"其它","v":"其它"}]},{"key":"by","name":"排序","value":[{"n":"时间","v":"time"},{"n":"人气","v":"hits"},{"n":"评分","v":"score"}]}]
-	},
-	headers:{//网站的请求头,完整支持所有的,常带ua和cookies
-		'User-Agent':'MOBILE_UA'
-	},
-	class_parse:'.stui-header__menu li:gt(0):lt(7);a&&Text;a&&href;/(\\d+).html',
-	// class_parse:'.stui-header__menu li;a&&Text;a&&href;/.*_(\\d+).html',
-	tab_exclude: '百度',
-	pagecount:{"27":1},
-	二级: {
-		"title": ".stui-content__detail .title&&Text;.stui-content__detail p:eq(-2)&&Text",
-		"img": ".stui-content__thumb .lazyload&&data-original",
-		"desc": ".stui-content__detail p:eq(0)&&Text;.stui-content__detail p:eq(1)&&Text;.stui-content__detail p:eq(2)&&Text",
-		"content": ".detail&&Text",
-		"tabs": `js:
-pdfh=jsp.pdfh;pdfa=jsp.pdfa;pd=jsp.pd;
-TABS=[];
-let tabsq=[];
-let tabsm3u8=[];
-let d = pdfa(html, 'div.stui-vodlist__head');
-d.forEach(function(it) {
-	let name = pdfh(it, 'h3&&Text');
-	if (!/(猜你|喜欢|剧情|热播)/.test(name)){
-		log("libvio tabs name>>>>>>>>>>>>>>>" + name);
-		if (name.includes("夸克")){
-			tabsq.push("夸克網盤");
-		}else if (name.includes("阿里")){
-			tabsq.push("阿里雲盤");
-		}else{
-			tabsm3u8.push(name);
-		}
-	}
-});
-if (tabsq.length==1){
-	TABS=TABS.concat(tabsq);
-}else{
-	let tmpIndex=1;
-	tabsq.forEach(function(it){
-		TABS.push(it+tmpIndex);
-		tmpIndex++;
-	});
-}
-TABS=TABS.concat(tabsm3u8);
-log('libvio TABS >>>>>>>>>>>>>>>>>>' + TABS);
-`,
-		"lists":`js:
-pdfh=jsp.pdfh;pdfa=jsp.pdfa;pd=jsp.pd;
-LISTS = [];
-let listq=[];
-let listm3u8=[];
-let d = pdfa(html, 'div.stui-vodlist__head');
-d.forEach(function(it){
-	let name = pdfh(it, 'h3&&Text');
-	if (!/(猜你|喜欢|剧情|热播)/.test(name)){
-		log("libvio tabs name>>>>>>>>>>>>>>>" + name);
-		let durl = pdfa(it, 'ul li');
-		let dd = [];
-		durl.forEach(function(it1){
-			let dhref = pd(it1, 'a&&href', HOST);
-			let dname = pdfh(it1, 'a&&Text');
-			dd.push(dname + "$" + dhref);
-		});
-		if (/(夸克|阿里)/.test(name)){
-			listq.push(dd);
-		}else{
-			listm3u8.push(dd);
-		}
-	}
-});
-LISTS=LISTS.concat(listq);
-LISTS=LISTS.concat(listm3u8);
-`,
-	},
-	lazy:`js: 
-log("libvio lazy player input>>>>>>>>>>>>"+input);
-var html = JSON.parse(request(input).match(/r player_.*?=(.*?)</)[1]);
-log("libvio lazy player json>>>>>>>>>>>>"+JSON.stringify(html));
-var url = html.url;
-var from = html.from;
-var next = html.link_next;
-var id = html.id;
-var nid = html.nid;
-if (/(aliyundrive.com|quark.cn|alipan.com)/.test(url)){
-	let confirm = "";
-	if (TABS.length==1){
-		confirm="&confirm=0";
-	}
-	let type="ali";
-	if (url.includes("aliyundrive.com") || url.includes("alipan.com")){
-		type = "ali";
-	}else if (url.includes("quark.cn")){
-		type = "quark";
-	}
-	input = {
-		jx: 0,
-		url: 'http://127.0.0.1:9978/proxy?do=' + type +'&type=push' + confirm + '&url=' + encodeURIComponent(url),
-		parse: 0
-	}
-}else{
-	var paurl = request("https://libvio.cc/static/player/" + from + ".js").match(/ src="(.*?)'/)[1];
-	if (/https/.test(paurl)) {
-		var purl = paurl + url + "&next=" + next + "&id=" + id + "&nid=" + nid;
-		input = {
-			jx: 0,
-			url: request(purl).match(/var .* = '(.*?)'/)[1],
-			parse: 0
-		}
-	}
-}
-`,
-	searchUrl:'/index.php/ajax/suggest?mid=1&wd=**&limit=50',
-	detailUrl:'/detail/fyid.html', //非必填,二级详情拼接链接
-	// detailUrl:'/detail_fyid.html', //非必填,二级详情拼接链接
-	// searchUrl:'/search/**----------fypage---.html',
-	搜索:'json:list;name;pic;;id',
+    title:'360影视-强制解析',
+    host:'https://www.360kan.com',
+    homeUrl:'https://api.web.360kan.com/v1/rank?cat=2&size=9',
+    detailUrl:'https://api.web.360kan.com/v1/detail?cat=fyclass&id=fyid',
+    searchUrl:'https://api.so.360kan.com/index?force_v=1&kw=**&from=&pageno=fypage&v_ap=1&tab=all',
+    url:'https://api.web.360kan.com/v1/filter/list?catid=fyclass&rank=rankhot&cat=&year=&area=&act=&size=35&pageno=fypage&callback=',
+    headers:{
+        'User-Agent':'MOBILE_UA'
+    },
+    timeout:5000,
+    class_name:'电视剧&电影&综艺&动漫',
+    class_url:'2&1&3&4',
+    limit:5,
+    multi:1,
+    searchable:2,
+    play_parse:true,
+    play_json:[],
+    lazy:'js:input={parse:1,jx:1,url:String(input)};',
+    推荐:'json:data;title;cover;comment;cat+ent_id;description',
+    一级:'json:data.movies;title;cover;pubdate;id;description',
+    二级:'js:var _q=""+input;var _cat="",_id="";var _i=_q.indexOf("cat=");if(_i>=0){var _j=_q.indexOf("&",_i);_cat=(_j>=0)?_q.slice(_i+4,_j):_q.slice(_i+4)}var _k=_q.indexOf("id=");if(_k>=0){var _l=_q.indexOf("&",_k);_id=(_l>=0)?_q.slice(_k+3,_l):_q.slice(_k+3)}try{_id=decodeURIComponent(_id)}catch(e){}var _sp=_id.split(",");if(_sp.length>1){_cat=_sp[0];_id=_sp[1]}var _R=function(u){if(typeof request==="function"){return request(u)}return fetch(u)};var _cand=[];if(/^[1-4][0-9A-Za-z]{11,}$/.test(_id)){_cand.push([_id.charAt(0),_id.slice(1)])}if(!_cat){_cat="1"}_cand.push([_cat,_id]);var _dt=null,_uc=_cat,_ui=_id;for(var _x=0;_x<_cand.length;_x++){ try{var _r=JSON.parse(_R("https://api.web.360kan.com/v1/detail?cat="+_cand[_x][0]+"&id="+_cand[_x][1])); if(_r&&_r.data){_dt=_r.data;_uc=_cand[_x][0];_ui=_cand[_x][1];break}}catch(e){}}var _V={vod_id:_uc+","+_ui};if(_dt){ var _pic=""+(_dt.cdncover||"");if(_pic.indexOf("//")===0){_pic="https:"+_pic} _V.vod_name=""+(_dt.title||"");_V.vod_pic=_pic; _V.vod_content=""+(_dt.description||""); _V.vod_year=(""+(_dt.pubdate||"")).slice(0,4); _V.vod_area=(_dt.area||[]).join(","); _V.vod_actor=(_dt.actor||[]).join(","); _V.vod_director=(_dt.director||[]).join(","); _V.vod_remarks=""+(_dt.total||_dt.comment||""); var _D="https://api.web.360kan.com/v1/detail?cat="+_uc+"&id="+_ui; var _sites=_dt.playlink_sites||[];var _from=[],_urls=[]; for(var _s=0;_s<_sites.length;_s++){  var _st=""+_sites[_s];  var _tot=parseInt((_dt.allupinfo||{})[_st]||0,10);  var _arr=[];  if(_tot>0){   for(var _a=1;_a<=_tot&&_a<=2000;_a+=200){    var _b=Math.min(_a+199,_tot);    try{     var _rr=JSON.parse(_R(_D+"&site="+_st+"&start="+_a+"&end="+_b));var _dd=_rr&&_rr.data;     if(_dd){      var _ae2=(_dd.allepidetail||{})[_st];      if(_ae2&&_ae2.length){       for(var _t2=0;_t2<_ae2.length;_t2++){var _i2=_ae2[_t2];var _u2=""+(_i2.url||"");if(_u2){_arr.push((_i2.playlink_num||(_t2+1))+"$"+_u2)}}      }else{       var _de=_dd.defaultepisode;       if(_de&&_de.length){for(var _t3=0;_t3<_de.length;_t3++){var _i3=_de[_t3];var _u3=""+(_i3.url||"");if(_u3){_arr.push((_i3.period||"")+(_i3.name||"")+"$"+_u3)}}}      }     }    }catch(e){}   }  }else{   var _pd=(_dt.playlinksdetail||{})[_st];   if(_pd&&_pd.default_url){_arr.push("正片$"+_pd.default_url)}  }  if(_arr.length){_from.push(_st);_urls.push(_arr.join("#"))} } if(_from.length){_V.vod_play_from=_from.join("$$$");_V.vod_play_url=_urls.join("$$$")}}VOD=_V;',
+    搜索:'json:data.longData.rows;titleTxt||titlealias;cover;cat_name;cat_id+en_id;description',
 }
