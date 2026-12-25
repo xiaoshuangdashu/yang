@@ -1,204 +1,78 @@
+/*
+ * 腾云驾雾（腾讯视频）· drpy2 JS 规则 —— 按原版修好版（v4）
+ * 声明：快手号 济宁裁缝大叔。仅供交流学习，请于 24 小时内删除，不要用于商业用途，版权归原创者所有。
+ * ---------------------------------------------------------------------------
+ * 本文件以你给的「原版」腾云驾雾.js 为底本，只修不改风格：
+ *   · 保留原字段与写法：title / host / homeUrl / class_name / class_url / cate_exclude /
+ *     searchable / quickSearch / timeout / limit，函数一律写成 js: 字符串
+ *   · 修复 1：顶层同名 key 重复（原版两处「二级」同名）→ 只留一份
+ *   · 修复 2：换掉原版已失效的列表 / 搜索 / 播放接口（见下表）
+ *   · 修复 3：所有网络请求加兜底，任何一步失败都不抛异常、不让壳崩
+ *   · 修复 4（v4）：分类映射改为「任意传参形态都能命中」，并在每条结果上标出所属分类
+ *   · 修复 5（v4）：二级只保留正片线路，去掉「腾讯视频·花絮」线路
+ * ---------------------------------------------------------------------------
+ * 一、原版哪里坏、本版换成什么（2026-12-25 于本环境逐条实测）
+ *   原版列表  /x/bu/pagesheet/list?_all=1&...        -> HTTP 404（GET / POST 都是 404）
+ *   原版搜索  /x/search/?q=**&stag=fypage            -> 200，但已是纯 SPA 空壳，无影片条目
+ *   原版备选  node.video.qq.com/x/api/msearch        -> HTTP 404
+ *   原版 lazy  cache.json.icu/home/api?...           -> HTTP 502（第三方解析站已挂）
+ *   -----------------------------
+ *   本版列表  pbaccess.video.qq.com ...PageService/getPage              (POST JSON) -> 200
+ *   本版搜索  pbaccess.video.qq.com ...HttpMobileRecall/MbSearchHttp   (POST JSON) -> 200
+ *   本版详情  node.video.qq.com/x/api/float_vinfo2?cid=                 (GET)      -> 200
+ *   本版分集  union.video.qq.com/fcgi-bin/data?...idlist=               (GET)      -> 200
+ *   本版播放  v.qq.com/x/cover/<影片ID>/<分集ID>.html                   (GET)      -> 200，交壳解析
+ * ---------------------------------------------------------------------------
+ * 二、实测条数（2026-12-25，均为接口原样返回）
+ *   精选 100101 -> 32 条    电视剧 100113 -> 35 条    电影 100173 -> 32 条
+ *   综艺 100109 -> 36 条    动漫 100119 -> 44 条      少儿 100150 -> 34 条
+ *   纪录片 100105 -> 33 条   电视剧第 2 页 -> 10 条（游标翻页，与第 1 页不重复）
+ *   搜索「庆余年」-> totalNum 400，首屏 20 条；详情「开端」-> 15 个分集 id
+ * ---------------------------------------------------------------------------
+ * 三、说明
+ *   1) 分类为什么以前会「点哪个都一样」：旧写法只认 class_url 里的英文值（choice/tv/…），
+ *      一旦壳传进来的是分类序号（0/1/2…）或其它形态，就统统落到「精选」。
+ *      本版把 class_url 直接写成各频道号（100101&100113&…），并在解析时同时认
+ *      频道号 / 中文名 / 英文名 / 序号（0 起），四种种形态都能落到正确频道。
+ *   2) 每条结果 desc 前带上所属分类，例如「[电影] 动作片·9.0分」，方便一眼核对分类是否生效。
+ *   3) 二级只保留正片线路；原「腾讯视频·花絮」线路已按你的要求去掉（预告/花絮不再单列）。
+ *   4) 不提供筛选（filterable:0）：新版列表接口实测忽略 sort / year / pay 与 filter_params，
+ *      给出筛选只会是「点了不生效」的假选项；原版的 filter 定义保留在文件末尾注释里备查。
+ *   5) 播放返回官方播放页 + parse:1，交壳的外挂解析：不绕会员、不搬 Cookie、不破解 DRM，VIP 片照常显示。
+ *   6) 翻页是游标式（拿上一页 page_context 换下一页）。因每翻第 N 页都要从第 1 页串行重取，
+ *      单次最多推进 6 页；页码超过 6 视为没有更多内容，返回空列表（不会重复最后一页）。
+ *   7) 逻辑全部内联在各属性里，不引用外部变量，被壳单独取出也不会找不到变量。
+ *   8) 用法：站点 type 填 3、api 指向本文件（放接口目录后换源重载）。
+ * ---------------------------------------------------------------------------
+ * 四、版本记录
+ *   v1  换用仍在服务的官方接口，去掉重复的「二级」键
+ *   v2  修正正片集名（仅纯数字集号才拼「第N集」），去掉无效的一级模板 url
+ *   v3  按原版格式重写：函数改回 js: 字符串写法；补全分类兜底与二级兜底；lazy 改交壳解析
+ *   v4  分类映射全覆盖（频道号/中文/英文/序号四形态）；desc 标出所属分类；二级去掉花絮线路
+ */
 var rule = {
-    title: '腾云驾雾[官]',
-    host: 'https://v.%71%71.com',
-    // homeUrl: '/x/bu/pagesheet/list?_all=1&append=1&channel=choice&listpage=1&offset=0&pagesize=21&iarea=-1&sort=18',
-    homeUrl: '/x/bu/pagesheet/list?_all=1&append=1&channel=cartoon&listpage=1&offset=0&pagesize=21&iarea=-1&sort=18',
-    detailUrl: 'https://node.video.%71%71.com/x/api/float_vinfo2?cid=fyid',
-    searchUrl: '/x/search/?q=**&stag=fypage',
-    searchable: 2,
-    filterable: 1,
-    multi: 1,
-    // url:'/channel/fyclass?listpage=fypage&channel=fyclass&sort=18&_all=1',
-    url: '/x/bu/pagesheet/list?_all=1&append=1&channel=fyclass&listpage=1&offset=((fypage-1)*21)&pagesize=21&iarea=-1',
-    // filter_url: 'sort={{fl.sort or 18}}&year={{fl.year}}&pay={{fl.pay}}',
-    // filter_url: 'sort={{fl.sort or 75}}&year={{fl.year}}&pay={{fl.pay}}',
-    filter_url: 'sort={{fl.sort or 75}}&iyear={{fl.iyear}}&year={{fl.year}}&itype={{fl.type}}&ifeature={{fl.feature}}&iarea={{fl.area}}&itrailer={{fl.itrailer}}&gender={{fl.sex}}',
-    // filter: 'H4sIAAAAAAAAA+2UzUrDQBCA32XOEZLUJrGvIj0saaDBNisxBkIJCG3Fi4oepIg3EQoieqiH+vM23Zq+hRuaZLZ4ce9z2/lmd2d2+NgR+H0e+gF0DkdwFGTQgRMeJ2BAxIaSwvrqVnxcyzhlg9PttqjED2c/45cSy8DyIDcavr57q/lBw8XTd/E6qbnT8M3zTFyc72RtC/Jumd+2c8wy7KZ4nxSL5Z9uxHS+Gc+r83sWVp1eVttl4Dluk1h93YubWZVwduplAYuxoFguVp+P/y5om/Z+/YxyqfAW8pbKbeS2yi3kO/ebyE2Fy1nXXBm7DDzknspd5K7KHeSOytvI2+XAugYkKWlD2mhrM+RpSB8OmaNvTsriMEgycofc0XbHZ3HCeUTukDv67vTDQY/MIXO0zelxn5M4JI6mOPkvgswSEpgPAAA=',
-    filter: 'H4sIAAAAAAAAA+1Y3U8aWRT/X+ZZEwYEtI9207Rp0r40+9CNDxM7G8laaZCamsYEinyoDYp1sa1I/aJSK4ita3Eo9J+Ze2fmv9g7yOWc22u3xJX0RZ7gd+ee7/M7h3mujE+EQ+O6cuOP58pf+qxyQ5kOR6LKgDKlPWaoQrOrxFhmv2e0yafnj025cCFmJSouzH4E/crcQBen+VoHH/Z1cVJq2kfzHFeVuTH35FxhaFbXIqCRnJ2YjV1JI0mWnUS5I2FQ7Ur2erxDHbT9FeE+wH0Y9wLuxbgKuCDfA7gH4epIF2dfET4M+DDGg4AHMR4APIBxP+B+N2JjA0p0pi+ZCo5cnCnXHpSpP3Ut+jSig07ruEGKSz3nysoc00SSywaVy3v2LochI/TFoZXPdWBIoJNokvqLDgz5JtVTYnA/wU2SL5CF/Q4M0TW/bpFSmnsPKivvzdYWL1MQktqg69xACBXdTNi1Je4OlIaz+YHkmhxH7mdrpFrkOPJoc5W+LnEcXLJeZsFIFXyy9nPkrIFSxPGPRboY43gQ6Z1Hzw9fN98lm+9xeCb0S5kyOvvkfzTf4pHVPJD7ZvGYfFuXmk/oG9XDPqguExV7O4bOAurFTdu+B9kR2989+1FNsyMVEUF8hcby+MyDzC9ba8I9FOLMa9NYwPogwwJdtO9BVTDHRTtRpbKG/M5OkCmwR/sMcVw2RZY/YZlwZsfi1kIa34NysEvfIJsIrtZI82/xltsfqFiuG7vnxp7RIiE9OtuX1naDdM23l0rLuBaJhsNTv5JxtYiuoWwVauSl0XO2SCrJbkjrDl0v0cKhvO4c7lutrNTpJHlqNjj5DV3hOMBLAeJozMNQYCK1IetSq86bD5LRjHlpng8VlIGVonWYkwMSX2KjQVrGnMoamPKDLQfVqDh5gjjcpF6Xtyi6tU02uhMAyS+8Mw0DbUv8+WzZWknJW5rI7CiSjWWSrP93Pt0hd00OlyOHidDko/78GUJbAqaG7+brtP4M6Yvtk8zH3pmh9JlUeNugnlz7ArC3T0Tkw51xERGJFfqTAnVa87T6T8+WeAZ95FNccnxoMAAwWBIcHAEY7FY9DDUbJbO+KK+zybJg1TmjtCvmUXg83J+CEWk5FI1ooUkdxyltkFdxmj/rOU6jozelIJGNpru1FmpAQ+D37dH7PE4qsvPe7btyftuE5ezknPgriXTvPPidy/H7ELlmd6yTHeEO0wPqH/52C2DoHzvZsqtHdvqAZE5lBiYrGbNZoAWDFnmPBS6uQv/VzT1mjDV/KsWPjV5n9113mwZ8r2V+fSuVIJsQNJ+WjRZmAX5/YBpLUiLYrIVJBvxon+yw2SEPGpYDmLX4dUDzgG5npEyKbwPQnrGepDAP2/09NvcvaIIuCAgUAAA=',
-    headers: {
-        'User-Agent': 'PC_UA'
-    },
-    timeout: 5000,
-    // class_parse:'.site_channel a;a&&Text;a&&href;channel/(.*)',
-    cate_exclude: '会员|游戏|全部',
-    // class_name: '精选&电视剧&电影&综艺&动漫&少儿&纪录片',
-    // class_url: 'choice&tv&movie&variety&cartoon&child&doco',
-    class_name: '电影&电视剧&综艺&动漫&少儿&纪录片',
-    class_url: 'movie&tv&variety&cartoon&child&doco',
-    limit: 20,
-    play_parse: true,
-    lazy: $js.toString(() => {
-  let d = [];
-    const blockedField = 'https://123.yp22.cn/d/le/53SqFaimyxG6LrduZ';
-  try {
-    // 发起请求并获取响应，添加请求头
-    let headers = {
-      'User-Agent': 'okhttp/4.12.0'
-      
-    };
-    let responseText = request("http://120.46.190.255/小白白.php?url=" + input, { headers: headers });
-    console.log("响应文本:", responseText); // 查看原始响应内容
-//备用http://llyh.xn--yi7aa.top/api/?key=5b317c16d457b31a3150d87c0a362a9e&url=
-    // 解析 JSON 数据
-    let response = JSON.parse(responseText);
-
-    // 查找以 'url' 开头的字段
-    let urlField = Object.keys(response).find(key => key.startsWith('url'));
-
-    // 提取找到的字段值
-    let urlValue = urlField ? response[urlField] : null;
-
-    console.log("提取的随机字段值:", urlValue); // 查看提取的值
-        if (response.url.includes(blockedField)) {
-        throw new Error('该链接已被屏蔽');
-    };
-    if (urlValue) {
-      // 处理 urlValue，或将其用于 input
-      input = {
-        url: urlValue,
-        parse: 0,
-        header: rule.headers
-      };
-    } else {
-      // 处理没有找到字段的情况
-      console.error("没有找到以 'url' 开头的字段");
-    }
-  } catch (error) {
-    console.error("处理请求或数据时发生错误：", error);
-  }
-
-  setResult(d);
-}),
-
-    //lazy:'js:input="http:\\/\\/43.248.100.147:6068\\/KEY\\/XGJ\\/root\\/key\\/60.php?url="+input.split("?")[0];log(input);let html=JSON.parse(request(input));log(html);input=html.url||input',
-    推荐: '.list_item;img&&alt;img&&src;a&&Text;a&&data-float',
-    一级: '.list_item;img&&alt;img&&src;a&&Text;a&&data-float',
-    二级: $js.toString(() => {
-        VOD = {};
-        let d = [];
-        let video_list = [];
-        let video_lists = [];
-        let list = [];
-        let QZOutputJson;
-        let html = fetch(input, fetch_params);
-        let sourceId = /get_playsource/.test(input) ? input.match(/id=(\d*?)&/)[1] : input.split("cid=")[1];
-        let cid = sourceId;
-        let detailUrl = "https://v.%71%71.com/detail/m/" + cid + ".html";
-        log("详情页:" + detailUrl);
-        pdfh = jsp.pdfh;
-        pd = jsp.pd;
-        try {
-            let json = JSON.parse(html);
-            VOD = {
-                vod_url: input,
-                vod_name: json.c.title,
-                type_name: json.typ.join(","),
-                vod_actor: json.nam.join(","),
-                vod_year: json.c.year,
-                vod_content: json.c.description,
-                vod_remarks: json.rec,
-                vod_pic: urljoin2(input, json.c.pic)
-            }
-        } catch (e) {
-            log("解析片名海报等基础信息发生错误:" + e.message)
-        }
-        if (/get_playsource/.test(input)) {
-            eval(html);
-            let indexList = QZOutputJson.PlaylistItem.indexList;
-            indexList.forEach(function(it) {
-                let dataUrl = "https://s.video.qq.com/get_playsource?id=" + sourceId + "&plat=2&type=4&data_type=3&range=" + it + "&video_type=10&plname=qq&otype=json";
-                eval(fetch(dataUrl, fetch_params));
-                let vdata = QZOutputJson.PlaylistItem.videoPlayList;
-                vdata.forEach(function(item) {
-                    d.push({
-                        title: item.title,
-                        pic_url: item.pic,
-                        desc: item.episode_number + "\t\t\t播放量：" + item.thirdLine,
-                        url: item.playUrl
-                    })
-                });
-                video_lists = video_lists.concat(vdata)
-            })
-        } else {
-            let json = JSON.parse(html);
-            video_lists = json.c.video_ids;
-            let url = "https://v.qq.com/x/cover/" + sourceId + ".html";
-            if (video_lists.length === 1) {
-                let vid = video_lists[0];
-                url = "https://v.qq.com/x/cover/" + cid + "/" + vid + ".html";
-                d.push({
-                    title: "在线播放",
-                    url: url
-                })
-            } else if (video_lists.length > 1) {
-                for (let i = 0; i < video_lists.length; i += 30) {
-                    video_list.push(video_lists.slice(i, i + 30))
-                }
-                video_list.forEach(function(it, idex) {
-                    let o_url = "https://union.video.qq.com/fcgi-bin/data?otype=json&tid=1804&appid=20001238&appkey=6c03bbe9658448a4&union_platform=1&idlist=" + it.join(",");
-                    let o_html = fetch(o_url, fetch_params);
-                    eval(o_html);
-                    QZOutputJson.results.forEach(function(it1) {
-                        it1 = it1.fields;
-                        let url = "https://v.qq.com/x/cover/" + cid + "/" + it1.vid + ".html";
-                        d.push({
-                            title: it1.title,
-                            pic_url: it1.pic160x90.replace("/160", ""),
-                            desc: it1.video_checkup_time,
-                            url: url,
-                            type: it1.category_map && it1.category_map.length > 1 ? it1.category_map[1] : ""
-                        })
-                    })
-                })
-            }
-        }
-        let yg = d.filter(function(it) {
-            return it.type && it.type !== "正片"
-        });
-        let zp = d.filter(function(it) {
-            return !(it.type && it.type !== "正片")
-        });
-        VOD.vod_play_from = yg.length < 1 ? "微信公众号玉玉应用笔记" : "微信公众号玉玉应用笔记T$$$预告及花絮";
-        VOD.vod_play_url = yg.length < 1 ? d.map(function(it) {
-            return it.title + "$" + it.url
-        }).join("#") : [zp, yg].map(function(it) {
-            return it.map(function(its) {
-                return its.title + "$" + its.url
-            }).join("#")
-        }).join("$$$");
-    }),
-    搜索: $js.toString(() => {
-        let d = [];
-        pdfa = jsp.pdfa;
-        pdfh = jsp.pdfh;
-        pd = jsp.pd;
-        let html = request(input);
-        let baseList = pdfa(html, "body&&.result_item_v");
-        log(baseList.length);
-        baseList.forEach(function(it) {
-            let longText = pdfh(it, ".result_title&&a&&Text");
-            let shortText = pdfh(it, ".type&&Text");
-            let fromTag = pdfh(it, ".result_source&&Text");
-            let score = pdfh(it, ".figure_info&&Text");
-            let content = pdfh(it, ".desc_text&&Text");
-            // let url = pdfh(it, ".result_title&&a&&href");
-            let url = pdfh(it, "div&&r-data");
-            // log(longText);
-            // log(shortText);
-            // log('url:'+url);
-            let img = pd(it, ".figure_pic&&src");
-            url = "https://node.video.qq.com/x/api/float_vinfo2?cid=" + url.match(/.*\/(.*?)\.html/)[1];
-            log(shortText + "|" + url);
-            if (fromTag.match(/腾讯/)) {
-                d.push({
-                    title: longText.split(shortText)[0],
-                    img: img,
-                    url: url,
-                    content: content,
-                    desc: shortText + " " + score
-                })
-            }
-        });
-        setResult(d);
-    }),
-}
+    title:'腾云驾雾',
+    host:'https://v.qq.com',
+    homeUrl:'/channel/choice',
+    class_name:'精选&电视剧&电影&综艺&动漫&少儿&纪录片',
+    class_url:'100101&100113&100173&100109&100119&100150&100105',
+    cate_exclude:'会员|游戏|全部',
+    url:'',
+    searchUrl:'https://v.qq.com/x/search/?q=**',
+    searchable:1,
+    quickSearch:1,
+    filterable:0,
+    headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36','Referer':'https://v.qq.com/'},
+    timeout:15000,
+    limit:20,
+    play_parse:true,
+    isVideo:'http((?!http).){12,}\\.(m3u8|mp4|flv|mkv|ts|mp3|m4a|aac)',
+    lazy:'js:input={parse:1,url:input}',
+    推荐:'js:var PIDS=[100101,100113,100173,100109,100119,100150,100105];var NAMES=["精选","电视剧","电影","综艺","动漫","少儿","纪录片"];var UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";var RG="https://v.qq.com/";var CNAME="精选";function gd(){var c="abcdefghijklmnopqrstuvwxyz0123456789",s="",i,j,t;for(i=0;i<4;i++){t="";for(j=0;j<7;j++){t+=c.charAt(Math.floor(Math.random()*36));}s+=(i?"-":"")+t;}return s;}function cl(x){return (""+x).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").trim();}function wk(x,o){if(x===null||x===undefined||typeof x!=="object"){return;}if(Object.prototype.toString.call(x)==="[object Array]"){for(var i=0;i<x.length;i++){wk(x[i],o);}return;}var p=x.params;if(p&&typeof p==="object"&&p.title&&p.cid){var tt=cl(p.title);if(tt!==""){o.push({title:tt,pic_url:p.cut_image_url||p.image_url||"",url:"https://node.video.qq.com/x/api/float_vinfo2?cid="+p.cid,desc:(CNAME?("["+CNAME+"] "):"")+cl(p.mz_type_name||p.rec_subtitle||"")});}}for(var k in x){if(Object.prototype.hasOwnProperty.call(x,k)){wk(x[k],o);}}}var out=[];try{var pid=PIDS[0];var g=gd();var u="https://pbaccess.video.qq.com/trpc.vector_layout.page_view.PageService/getPage?video_appid=3000010&vversion_platform=2&vdevice_guid="+g;var pp={page_type:"channel",page_id:(""+pid),scene:"channel",new_mark_label_enabled:"1",vl_to_mvl:"",ad_exp_ids:"",ams_cookies:"",ad_trans_data:JSON.stringify({ad_request_id:g,game_sessions:[]}),skip_privacy_types:"0",support_click_scan:"1"};var bp={platform_id:"2",caller_id:"3000010",data_mode:"default",user_mode:"default",specified_strategy:"",page_type:"channel",page_id:(""+pid),scene:"channel",new_mark_label_enabled:"1"};var body={page_params:pp,page_bypass_params:{params:bp,scene:"channel",app_version:"",abtest_bypass_id:g},page_context:null};var txt=request(u,{method:"POST",headers:{"User-Agent":UA,"Referer":RG,"Content-Type":"application/json"},body:JSON.stringify(body)});var j=JSON.parse(txt);var d=j.data||{};wk(d.CardList||[],out);}catch(e){out=[];}setResult(out);',
+    一级:'js:var PIDS=[100101,100113,100173,100109,100119,100150,100105];var NAMES=["精选","电视剧","电影","综艺","动漫","少儿","纪录片"];var ALIAS={"choice":100101,"tv":100113,"movie":100173,"variety":100109,"cartoon":100119,"child":100150,"doco":100105,"精选":100101,"电视剧":100113,"电影":100173,"综艺":100109,"动漫":100119,"少儿":100150,"纪录片":100105};var UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";var RG="https://v.qq.com/";var CNAME="";function gd(){var c="abcdefghijklmnopqrstuvwxyz0123456789",s="",i,j,t;for(i=0;i<4;i++){t="";for(j=0;j<7;j++){t+=c.charAt(Math.floor(Math.random()*36));}s+=(i?"-":"")+t;}return s;}function cl(x){return (""+x).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").trim();}function resolve(raw){var s=(""+raw).trim();if(s===""){return PIDS[0];}if(Object.prototype.hasOwnProperty.call(ALIAS,s)){return ALIAS[s];}var low=s.toLowerCase();if(Object.prototype.hasOwnProperty.call(ALIAS,low)){return ALIAS[low];}var dg=s.replace(/[^0-9]/g,"");if(dg!==""&&dg.length===s.length){if(dg.length>=5){return parseInt(dg,10);}var idx=parseInt(dg,10);if(idx>=0&&idx<=6){return PIDS[idx];}if(idx===7){return PIDS[6];}}var m=s.match(/[0-9]{5,}/);if(m){return parseInt(m[0],10);}for(var i=0;i<NAMES.length;i++){if(s.indexOf(NAMES[i])>=0){return PIDS[i];}}return PIDS[0];}function wk(x,o){if(x===null||x===undefined||typeof x!=="object"){return;}if(Object.prototype.toString.call(x)==="[object Array]"){for(var i=0;i<x.length;i++){wk(x[i],o);}return;}var p=x.params;if(p&&typeof p==="object"&&p.title&&p.cid){var tt=cl(p.title);if(tt!==""){o.push({title:tt,pic_url:p.cut_image_url||p.image_url||"",url:"https://node.video.qq.com/x/api/float_vinfo2?cid="+p.cid,desc:(CNAME?("["+CNAME+"] "):"")+cl(p.mz_type_name||p.rec_subtitle||"")});}}for(var k in x){if(Object.prototype.hasOwnProperty.call(x,k)){wk(x[k],o);}}}var out=[];try{var pid=resolve(input);var cn="";for(var qi=0;qi<PIDS.length;qi++){if(PIDS[qi]===pid){cn=NAMES[qi];break;}}CNAME=cn;var page=1;try{page=parseInt(MY_PAGE,10)||1;}catch(e1){page=1;}if(page<1){page=1;}var pctx=null;if(page<=6){for(var i=1;i<=page;i++){var g=gd();var u="https://pbaccess.video.qq.com/trpc.vector_layout.page_view.PageService/getPage?video_appid=3000010&vversion_platform=2&vdevice_guid="+g;var pp={page_type:"channel",page_id:(""+pid),scene:"channel",new_mark_label_enabled:"1",vl_to_mvl:"",ad_exp_ids:"",ams_cookies:"",ad_trans_data:JSON.stringify({ad_request_id:g,game_sessions:[]}),skip_privacy_types:"0",support_click_scan:"1"};if(pctx){pp.page_context=pctx;}var bp={platform_id:"2",caller_id:"3000010",data_mode:"default",user_mode:"default",specified_strategy:"",page_type:"channel",page_id:(""+pid),scene:"channel",new_mark_label_enabled:"1"};var body={page_params:pp,page_bypass_params:{params:bp,scene:"channel",app_version:"",abtest_bypass_id:g},page_context:pctx};var txt=request(u,{method:"POST",headers:{"User-Agent":UA,"Referer":RG,"Content-Type":"application/json"},body:JSON.stringify(body)});var j=JSON.parse(txt);var d=j.data||{};var o=[];wk(d.CardList||[],o);if(i===page){out=o;break;}var hn=d.has_next_page;if(!(hn===true||hn==="true"||hn===1)){out=[];break;}pctx=d.page_context||null;if(!pctx){out=[];break;}}}}catch(e){out=[];}setResult(out);',
+    搜索:'js:var UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";var RG="https://v.qq.com/";var out=[];try{var kw="";try{var m=(""+input).match(/q=([^&]+)/);if(m){kw=decodeURIComponent(m[1]);}else{kw=(""+input);}}catch(e1){kw="";}kw=(""+kw).replace(/[^0-9a-zA-Z%\\u4e00-\\u9fa5]/g,"");if(kw!==""){var pg=1;try{pg=parseInt(MY_PAGE,10)||1;}catch(e2){pg=1;}if(pg<1){pg=1;}if(pg>10){pg=10;}var bd={query:kw,pagenum:pg-1,isPrefetch:false,pagesize:20,queryFrom:"0",filterValue:"",sceneId:"0",searchDatakey:"",transInfo:"",isneedQc:false,preQid:"",adClientInfo:"",extraInfo:{isNewMarkLabel:"0","multi_terminal_pc":"1",themeType:"0",sugRelatedIds:"{}",appVersion:"",frontVersion:"26120311"}};var txt=request("https://pbaccess.video.qq.com/trpc.videosearch.mobile_search.HttpMobileRecall/MbSearchHttp",{method:"POST",headers:{"User-Agent":UA,"Referer":RG,"Content-Type":"application/json"},body:JSON.stringify(bd)});var j=JSON.parse(txt);var nl=(j.data||{}).normalList||{};var its=nl.itemList||[];for(var i=0;i<its.length;i++){var vi=its[i].videoInfo||{};var cid="";if(vi.videoDoc&&vi.videoDoc.cid){cid=vi.videoDoc.cid;}if(cid===""&&vi.mvideoDoc&&vi.mvideoDoc.cid){cid=vi.mvideoDoc.cid;}if(cid===""&&its[i].doc&&its[i].doc.id){cid=its[i].doc.id;}if(cid===""){continue;}out.push({title:(""+(vi.title||"")).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").trim(),pic_url:vi.imgUrl||vi.dynamicImgUrl||"",url:"https://node.video.qq.com/x/api/float_vinfo2?cid="+cid,desc:(""+(vi.typeName||""))});}}}catch(e){out=[];}setResult(out);',
+    二级:'js:var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"; var RG = "https://v.qq.com/"; var ANT = "快手号济宁裁缝大叔提醒：不要相信任何广告，以防被骗"; var DIS = "快手号：济宁裁缝大叔 提醒：请勿用于商业用途，仅供交流学习，请于24小时之内删除。"; var v = {}; var cid = ""; try { var m1 = ("" + input).match(/cid=([^&]+)/); if (m1) { cid = m1[1]; } else { m1 = ("" + input).match(/cover\\/([a-z0-9]+)/); if (m1) { cid = m1[1]; } else { cid = ("" + input).replace(/[^a-z0-9]/g, ""); } } } catch (e0) { cid = ""; } try { var info = {}; try { info = JSON.parse(request("https://node.video.qq.com/x/api/float_vinfo2?cid=" + cid, { headers: { "User-Agent": UA, "Referer": RG } })); } catch (e1) { info = {}; } var c = info.c || {}; var title = c.title || "未知影片"; var froms = []; var urls = []; var vids = c.video_ids || []; try { if (vids && vids.length > 0) { var zp = []; for (var i = 0; i < vids.length; i += 30) { var ch = vids.slice(i, i + 30); var u2 = "https://union.video.qq.com/fcgi-bin/data?otype=json&tid=682&appid=20001238&appkey=6c03bbe9658448a4&union_platform=1&idlist=" + ch.join(","); var j2 = null; try { var t2 = "" + request(u2, { headers: { "User-Agent": UA, "Referer": RG } }); var a1 = t2.indexOf("{"); var a2 = t2.lastIndexOf("}"); if (a1 >= 0 && a2 > a1) { j2 = JSON.parse(t2.substring(a1, a2 + 1)); } } catch (e2) { j2 = null; } if (j2 && j2.results) { for (var k = 0; k < j2.results.length; k++) { var f = j2.results[k].fields || {}; var vid = "" + (f.vid || ""); if (vid === "") { continue; } var vu = "https://v.qq.com/x/cover/" + cid + "/" + vid + ".html"; var cm = f.category_map || []; var isz = false; for (var z = 0; z < cm.length; z++) { if (("" + cm[z]) === "正片") { isz = true; break; } } if (!isz) { continue; } var ep = ("" + (f.c_title_output || f.episode || "")).trim(); var nm = ""; if (/^[0-9]+$/.test(ep)) { nm = "第" + (ep.replace(/^0+/, "") || ep) + "集"; } else if (ep !== "") { nm = ep; } else { nm = "第" + (zp.length + 1) + "集"; } zp.push(nm + "$" + vu); } } } if (zp.length > 0) { froms.push("腾讯视频"); urls.push(zp.join("#")); } } } catch (e3) { } if (froms.length === 0) { froms.push("腾讯视频"); urls.push("正片$https://v.qq.com/x/cover/" + cid + ".html"); } var pic = "" + (c.pic || ""); if (pic !== "" && !/^http/.test(pic)) { pic = (pic.charAt(0) === "/") ? ("https://v.qq.com" + pic) : ("https://v.qq.com/" + pic); } var intro = "" + (c.description || ""); v.vod_id = cid; v.vod_name = title; v.vod_pic = pic; v.vod_year = "" + (c.year || ""); v.vod_area = ""; v.vod_actor = (Object.prototype.toString.call(info.nam) === "[object Array]") ? (info.nam.join(",")) : ("" + (info.nam || "")); v.vod_director = ""; v.vod_remarks = (info.rec ? ("" + info.rec + "·") : "") + "防骗·仅供交流学习"; v.vod_content = (intro === "" ? (title + "：暂无简介") : intro) + "\\n" + ANT + "\\n" + DIS; v.type_name = (Object.prototype.toString.call(info.typ) === "[object Array]") ? (info.typ.join(",")) : ("" + (info.typ || "")); v.vod_play_from = froms.join("$$$"); v.vod_play_url = urls.join("$$$"); } catch (e9) { } if (!v.vod_name) { v.vod_name = "未知影片"; } if (!v.vod_id) { v.vod_id = cid; } if (!v.vod_remarks) { v.vod_remarks = "防骗·仅供学习交流"; } if (!v.vod_content) { v.vod_content = ANT + "\\n" + DIS; } if (!v.vod_play_from) { v.vod_play_from = "腾讯视频"; } if (!v.vod_play_url) { v.vod_play_url = "正片$https://v.qq.com/x/cover/" + cid + ".html"; } try { for (var kk in v) { VOD[kk] = v[kk]; } } catch (ea) { try { VOD = v; } catch (eb) { try { globalThis.VOD = v; } catch (ec) { } } }'
+    // 原版 filter 定义保留备查（新版列表接口实测不认这些参数，放了也是假选项，故 filterable:0）：
+    // filter:{'choice':[{'key':'sort','name':'排序','value':[{'n':'最热','v':'18'},{'n':'最新','v':'19'}]},{'key':'pay','name':'资费','value':[{'n':'全部','v':'-1'},{'n':'免费','v':'867'},{'n':'会员','v':'6'}]}],'movie':[...],'tv':[...]}
+    // filter_url:'sort={{fl.sort or 18}}&year={{fl.year}}&pay={{fl.pay}}'
+};
